@@ -1,0 +1,312 @@
+<!doctype html><html lang="en" data-theme="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>IRRIGENCE Simulator</title>
+<style>
+:root{--bg:#f2f2f7;--card:#fff;--ink:#1c1c1e;--mut:#6c6c70;--line:#d1d1d6;--blue:#007aff;--grn:#34c759;--org:#ff9500;--red:#ff3b30;--fill:#e9e9ee}
+[data-theme=dark]{--bg:#000;--card:#1c1c1e;--ink:#f2f2f7;--mut:#98989f;--line:#38383a;--blue:#0a84ff;--grn:#30d158;--org:#ff9f0a;--red:#ff453a;--fill:#2c2c2e}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 -apple-system,"SF Pro Text","Segoe UI",system-ui,sans-serif;padding:10px 14px;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}.ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+header{display:flex;align-items:center;gap:10px;width:100%;max-width:1500px;margin:0 auto 8px}h1{font-size:24px;letter-spacing:-.02em;margin:0;flex:1}h1 small{display:block;font-size:13px;font-weight:400;color:var(--mut);letter-spacing:0}
+.rb{width:44px;height:44px;border-radius:50%;background:var(--card);display:grid;place-items:center;color:var(--blue)}
+.wrap{width:100%;max-width:1500px;margin:0 auto;flex:1;min-height:0}.wrap>section{height:100%}@media(max-width:900px){.wrap{grid-template-columns:1fr}}
+.stage{position:relative;border-radius:22px;overflow:hidden;background:var(--card);height:100%;min-height:300px}.stage canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+#info{position:absolute;left:12px;bottom:12px;max-width:340px;padding:12px 14px;border-radius:16px;background:color-mix(in srgb,var(--card) 90%,transparent);backdrop-filter:blur(14px);font-size:13px}#info b{font-size:15px;display:block}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.chips button{padding:7px 12px;border-radius:99px;background:var(--card);font-size:13px}.chips button.on{background:var(--blue);color:#fff}
+.phone{background:var(--bg);border:1px solid var(--line);border-radius:34px;height:min(640px,calc(100dvh - 96px));width:380px;max-width:100vw;display:flex;flex-direction:column;overflow:hidden}
+.scr{flex:1;overflow:auto;padding:16px 14px 6px}.tab{display:none}.tab.on{display:block}h2{font-size:26px;letter-spacing:-.02em;margin:0 0 10px}
+.card{background:var(--card);border-radius:16px;padding:14px;margin-bottom:10px}.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.g2 .card{margin:0}
+.t{display:flex;align-items:center;gap:6px;color:var(--mut);font-size:13px}.v{font-size:24px;font-weight:600;letter-spacing:-.02em}.sm{font-size:12px;color:var(--mut)}
+.ring{display:flex;align-items:center;gap:14px}.ring>svg{width:116px;height:116px;flex:none}.ring .bg{stroke:var(--fill)}.ring .fg{stroke:var(--blue);transition:stroke-dashoffset .4s}
+.btn{display:block;width:100%;padding:14px;border-radius:14px;background:var(--blue);color:#fff;font-weight:600;margin:10px 0}.btn.g{background:var(--fill);color:var(--blue);margin:0}.btn[disabled]{opacity:.4}
+.warn{background:var(--red);color:#fff;border-radius:14px;padding:10px 12px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:8px}.warn button{background:#fff3;border-radius:8px;padding:4px 10px}
+.seg{display:flex;background:var(--fill);border-radius:9px;padding:2px;margin:6px 0 12px}.seg button{flex:1;padding:6px 4px;border-radius:7px;font-size:13px}.seg button.on{background:var(--card);font-weight:600;box-shadow:0 1px 3px #0003}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}.row:last-child{border:0}input[type=range]{width:100%;accent-color:var(--blue)}
+.lg{font:12px ui-monospace,Menlo,monospace;display:grid;grid-template-columns:44px 1fr auto;gap:6px;padding:5px 0;border-bottom:1px solid var(--line)}
+nav{display:flex;border-top:1px solid var(--line);background:color-mix(in srgb,var(--card) 92%,transparent);padding:6px 4px calc(8px + env(safe-area-inset-bottom))}nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;color:var(--mut)}nav button.on{color:var(--blue)}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+select,input[type=number]{font:inherit;padding:9px;border-radius:10px;border:0;background:var(--fill);color:var(--ink);min-width:0;width:100%}
+#ov{position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:#0009;backdrop-filter:blur(8px);opacity:0;pointer-events:none;transition:opacity .25s}#ov.on{opacity:1;pointer-events:auto}
+#ov .col{display:flex;flex-direction:column;align-items:center;gap:10px;transform:translateY(24px) scale(.94);transition:transform .35s cubic-bezier(.2,.9,.3,1)}#ov.on .col{transform:none}
+.xb{width:44px;height:44px;border-radius:50%;background:var(--card);font-size:18px;box-shadow:0 2px 12px #0005}
+.mb{position:absolute;top:12px;left:12px;z-index:3}.vb{position:absolute;top:64px;left:12px;z-index:3}.menu{position:absolute;top:12px;left:68px;max-height:calc(100% - 24px);overflow:auto;z-index:3;width:270px;padding:12px 14px;border-radius:18px;background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(16px);transform-origin:top left;transition:.2s;opacity:0;transform:scale(.92);pointer-events:none}.menu.on{opacity:1;transform:none;pointer-events:auto}
+.sw{display:flex;justify-content:space-between;align-items:center;padding:7px 0}.sw input{appearance:none;width:46px;height:28px;border-radius:99px;background:var(--fill);position:relative;transition:.2s;cursor:pointer;margin:0}.sw input::after{content:"";position:absolute;top:2px;left:2px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0004;transition:.2s}.sw input:checked{background:var(--grn)}.sw input:checked::after{left:20px}
+.tn{display:flex;gap:8px;margin-top:10px}.tn button{flex:1;padding:8px;border-radius:10px;background:var(--fill)}.tn button[disabled]{opacity:.4}.tn #tx{background:var(--blue);color:#fff}
+@media(max-width:600px){#ov{background:var(--bg);place-items:stretch}#ov .col{height:100dvh;padding-top:calc(8px + env(safe-area-inset-top));gap:6px}.phone{width:100%;flex:1;min-height:0;height:auto;border-radius:0;border:0}#info{right:12px;max-width:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.pb{position:absolute;top:12px;right:12px;z-index:3}.parts{position:absolute;top:64px;right:12px;z-index:3;width:232px;max-height:calc(100% - 150px);overflow:auto;padding:10px;border-radius:18px;background:color-mix(in srgb,var(--card) 90%,transparent);backdrop-filter:blur(16px);transition:.2s;transform-origin:top right;opacity:0;transform:scale(.94);pointer-events:none}.parts.on{opacity:1;transform:none;pointer-events:auto}
+.parts .chips{flex-direction:column;flex-wrap:nowrap;gap:4px;margin:6px 0 0}.parts .chips button{border-radius:12px;text-align:left;background:var(--fill)}.parts .chips button.on{background:var(--blue)}
+@media(max-width:700px){h1 small{display:none}}
+.vr{display:flex;justify-content:space-between;margin-top:8px;font-size:13px}.vr b{font-weight:600}
+#mks{position:absolute;inset:0;pointer-events:none;z-index:2;overflow:hidden}.mk{position:absolute;left:0;top:0;display:flex;align-items:flex-start;gap:6px;pointer-events:auto;text-align:left;will-change:transform}
+.mk i{flex:none;width:24px;height:24px;border-radius:50%;background:var(--blue);color:#fff;font:600 12px/24px sans-serif;text-align:center;font-style:normal;box-shadow:0 0 0 3px #fff8,0 2px 8px #0004}
+.mk span{display:block;padding:3px 9px;border-radius:10px;background:color-mix(in srgb,var(--card) 88%,transparent);backdrop-filter:blur(8px);font-size:12px;line-height:1.25;box-shadow:0 1px 6px #0003;max-width:170px}
+.mk em{display:none;font-style:normal;color:var(--mut);font-size:11px}.mk:hover em,.mk.on em{display:block}.mk.on i{background:var(--grn)}.mk:hover{z-index:5}
+.stage::after{content:'';position:absolute;inset:0;pointer-events:none;z-index:1;background:radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.26) 100%)}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute"><defs>
+<symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></symbol>
+<symbol id="list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></symbol>
+<symbol id="chart" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></symbol>
+<symbol id="i-set" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></symbol>
+<symbol id="drop" viewBox="0 0 24 24"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/></symbol>
+<symbol id="temp" viewBox="0 0 24 24"><path d="M10 14V5a2 2 0 0 1 4 0v9a4 4 0 1 1-4 0z"/></symbol>
+<symbol id="tank" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="16" rx="2"/><path d="M5 12c2-1.5 4 1.5 7 0s5-1.5 7 0"/></symbol>
+<symbol id="bolt" viewBox="0 0 24 24"><path d="M13 2L5 14h6l-1 8 8-12h-6z"/></symbol>
+<symbol id="moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></symbol>
+<symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol><symbol id="dl" viewBox="0 0 24 24"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 21h16"/></symbol></defs></svg>
+<header><h1>IRRIGENCE<small>Autonomous smart irrigation for urban gardening · rainwater, ESP32, relay and pump</small></h1><button class="rb" id="thm" aria-label="Toggle light and dark"><svg class="ic"><use href="#moon"/></svg></button></header>
+<div class="wrap"><section><div class="stage" id="stage"><button class="rb mb" id="mm" aria-label="Master menu"><svg class="ic"><use href="#i-menu"/></svg></button>
+<button class="rb pb" id="pb" aria-label="Parts list"><svg class="ic"><use href="#list"/></svg></button><aside class="parts" id="prt"><div class="sm">Parts</div><div class="chips" id="chips"></div></aside><div class="menu" id="mn"><label class="sw"><span>Tutorial</span><input type="checkbox" id="tg"></label><label class="sw"><span>High quality</span><input type="checkbox" id="hq"></label><label class="sw"><span>Dark mode</span><input type="checkbox" id="dm"></label><label class="sw"><span>Part labels</span><input type="checkbox" id="lb"></label>
+<div class="sm" style="margin-top:6px">Camera</div><div class="seg" id="cv"><button data-v="0">Overview</button><button data-v="1">Wiring</button><button data-v="2">Top</button></div><button class="btn g" id="op">Open phone</button><button class="btn g" id="sn" style="margin-top:8px">Save figure (PNG)</button></div><button class="rb vb" id="vb" aria-label="Simulation variables"><svg class="ic"><use href="#i-set"/></svg></button>
+<div class="menu" id="vp"><div class="sm">Simulation variables</div>
+<div class="vr"><span>Soil moisture (true)</span><b id="v1l"></b></div><input type="range" id="v1" min="0" max="100" step="1">
+<div class="vr"><span>Soil temperature</span><b id="v2l"></b></div><input type="range" id="v2" min="10" max="45" step=".5">
+<div class="vr"><span>Rain tank level</span><b id="v3l"></b></div><input type="range" id="v3" min="0" max="100" step="1">
+<div class="vr"><span>Sensor noise</span><b id="v4l"></b></div><input type="range" id="v4" min="0" max="200" step="5">
+<div class="vr"><span>Drying speed</span><b id="v5l"></b></div><input type="range" id="v5" min="0" max="5" step=".25">
+<label class="sw"><span>Hold moisture</span><input type="checkbox" id="vh"></label><label class="sw"><span>Rainfall</span><input type="checkbox" id="vr"></label><button class="btn g" id="vz" style="margin-top:6px">Reset variables</button></div><div id="mks"></div><div id="info"><b>Drag to rotate, click a part</b>Scroll to zoom. The phone shows the live app.</div></div></section>
+<div id="ov"><div class="col"><button class="xb" id="px" aria-label="Close phone">✕</button><aside class="phone" role="dialog" aria-label="Phone app"><div class="scr">
+<div class="tab on" id="home"><h2>Garden</h2><div id="wb"></div>
+<div class="card ring"><svg viewBox="0 0 120 120"><circle class="bg" cx="60" cy="60" r="52" fill="none" stroke-width="10"/><circle class="fg" id="rg" cx="60" cy="60" r="52" fill="none" stroke-width="10" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="326.7" transform="rotate(-90 60 60)"/></svg><div><div class="t"><svg class="ic"><use href="#drop"/></svg>Soil moisture</div><div class="v" id="sv">--</div><div class="sm" id="sm2"></div></div></div>
+<div class="g2"><div class="card"><div class="t"><svg class="ic"><use href="#temp"/></svg>Soil temp</div><div class="v" id="tv">--</div><div class="sm" id="tt"></div></div><div class="card"><div class="t"><svg class="ic"><use href="#tank"/></svg>Rain tank</div><div class="v" id="kv">--</div><div class="sm" id="kt"></div></div><div class="card"><div class="t"><svg class="ic"><use href="#bolt"/></svg>Pump</div><div class="v" id="pv">OFF</div><div class="sm" id="pt"></div></div><div class="card"><div class="t"><svg class="ic"><use href="#drop"/></svg>Status</div><div class="v" id="stv">IDLE</div><div class="sm" id="stt"></div></div></div>
+<div class="card"><div class="t">Soil trend</div><svg id="sp" viewBox="0 0 300 60" style="width:100%;height:60px"></svg></div><button class="btn" id="wn">Water 100 mL</button></div>
+<div class="tab" id="log"><h2>Log</h2><button class="btn g" id="csv"><svg class="ic" style="vertical-align:-5px"><use href="#dl"/></svg> Export CSV</button><div class="card" style="margin-top:10px" id="lg"></div></div>
+<div class="tab" id="ana"><h2>Analyze</h2><div class="g2" id="an"></div><div class="card" style="margin-top:10px"><div class="sm">Research trial (3 per soil and level)</div><div class="g2" style="margin:6px 0"><select id="ts"><option>Loam</option><option>Clay</option><option>Sandy</option><option>Compost</option></select><select id="tl"><option value="L">Low moisture</option><option value="H">High moisture</option></select></div><div style="display:flex;gap:8px"><input id="tgv" type="number" min="0" max="100" placeholder="Gravimetric % (blank = simulated)"><button class="btn g" id="ta" style="width:auto;padding:8px 14px;white-space:nowrap">Add trial</button></div><div id="tr" class="sm" style="margin-top:8px">No trials yet.</div></div><p class="sm">Accuracy compares each reading with the simulated true moisture. Use Set dry and Set wet in Settings to see the error drop.</p></div>
+<div class="tab" id="set"><h2>Settings</h2><div class="card"><div class="sm">Appearance</div><div class="seg" data-k="theme"><button data-v="light">Light</button><button data-v="dark">Dark</button><button data-v="auto">Auto</button></div>
+<div class="sm">Soil display</div><div class="seg" data-k="mode"><button data-v="raw">Raw ADC</button><button data-v="rel">Relative %</button><button data-v="cal">Calibrated %</button></div>
+<div class="sm">Calibration (ADC)</div><div class="g2" style="margin-bottom:6px"><button class="btn g" id="cd">Set dry</button><button class="btn g" id="cw">Set wet</button></div><div class="sm" id="cs"></div></div>
+<div class="card"><div class="row"><span>Soil below</span><b id="a1"></b></div><input type="range" id="r1" min="10" max="60" value="30"><div class="row"><span>Temp below</span><b id="a2"></b></div><input type="range" id="r2" min="15" max="40" value="30"><div class="row"><span>Soil temperature</span><b id="a3"></b></div><input type="range" id="r3" min="15" max="40" value="26"></div>
+<div class="card"><div class="sm">Simulation speed</div><div class="seg" data-k="spd"><button data-v="1">1×</button><button data-v="60">60×</button><button data-v="300">300×</button></div>
+<div class="sm">Fault tests</div><div class="g2" style="margin:6px 0"><button class="btn g" id="rain">Add rain +30%</button><button class="btn g" id="drain">Drain tank</button></div><button class="btn g" id="blk">Block hose: off</button></div></div>
+</div><nav><button class="on" data-t="home"><svg class="ic"><use href="#i-home"/></svg>Home</button><button data-t="log"><svg class="ic"><use href="#list"/></svg>Log</button><button data-t="ana"><svg class="ic"><use href="#chart"/></svg>Analyze</button><button data-t="set"><svg class="ic"><use href="#i-set"/></svg>Settings</button></nav></aside></div></div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const DRY=3000,WET=1400,RD=2900,RW=1600;
+const S={m:34,temp:26,adc:0,pc:0,pr:0,pump:false,st:'IDLE',tank:80,cnt:0,rest:0,dose:0,dt:0,fault:'',block:false,mode:'cal',thS:30,thT:30,cd:RD,cw:RW,cal:false,spd:60,t:0,acc:0,log:[],tr:[],nz:40,dr:1,hold:false,rain:true,lbl:true,n:0,ok:0,doses:0,vol:0,eR:0,eC:0,pe:0,theme:'light'};
+const adcOf=m=>DRY-(DRY-WET)*m/100+(Math.random()-.5)*S.nz,pctOf=(a,d,w)=>Math.max(0,Math.min(100,(d-a)/(d-w)*100));
+function addLog(n){S.log.push({t:S.t,adc:Math.round(S.adc),pc:+S.pc.toFixed(1),temp:S.temp,pump:S.pump?1:0,vol:S.vol,note:n});if(S.log.length>300)S.log.shift()}
+function startDose(){S.pump=true;S.dose=0;S.dt=0;S.cnt=0;S.st='DOSE'}
+function stop(ok){S.pump=false;if(ok){S.vol+=S.dose;S.doses++;S.rest=900;S.st='REST';addLog('dose '+S.dose+' mL')}}
+function measure(){S.adc=adcOf(S.m);S.pr=pctOf(S.adc,RD,RW);S.pc=pctOf(S.adc,S.cd,S.cw);
+ const tru=S.m<S.thS&&S.temp<S.thT,dry=S.pc<S.thS&&S.temp<S.thT;S.n++;if(dry===tru)S.ok++;
+ S.eR+=Math.abs(S.pr-S.m);S.eC+=Math.abs(S.pc-S.m);S.pe+=Math.abs(S.pc-S.m)/Math.max(S.m,1)*100;
+ S.cnt=dry?S.cnt+1:0;let n=dry?'dry '+S.cnt+'/3':'ok';
+ if(S.st==='FAULT')n='fault';else if(!S.pump&&S.cnt>=3){if(S.rest>0)n='dry, resting';else if(S.tank>10){startDose();n='relay ON'}else{S.st='FAULT';S.fault='Low water: pump blocked';n='fault'}}
+ addLog(n)}
+function tick(){S.t++;if(!S.hold)S.m=Math.max(0,S.m-S.dr*(.25/60)*(1+(S.temp-20)/40));if(S.rain)S.tank=Math.min(100,S.tank+.0025);if(S.rest>0)S.rest--;
+ if(S.pump){const f=S.block?0:25;S.dose+=f;S.m=Math.min(100,S.m+f*.12);S.tank=Math.max(0,S.tank-f/20);S.dt++;
+  if(S.tank<=10){stop();S.st='FAULT';S.fault='Float LOW: tank empty, pump stopped';addLog('fault')}
+  else if(S.dt>=2&&S.dose<=0){stop();S.st='FAULT';S.fault='No flow detected, pump stopped';addLog('fault')}
+  else if(S.dose>=100)stop(true)}
+ else if(S.st==='FAULT'&&/Low water|Float/.test(S.fault)&&S.tank>15){S.st='IDLE';S.fault=''}
+ else if(S.st!=='FAULT')S.st=S.rest>0?'REST':'IDLE';
+ if(S.t%60===0)measure()}
+/* ---- 3D ---- */
+const st=$('#stage'),R=new THREE.WebGLRenderer({antialias:true});R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=.9;R.setPixelRatio(Math.min(devicePixelRatio,2));st.appendChild(R.domElement);
+const sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(38,1,.1,300),hemi=new THREE.HemisphereLight(0xffffff,0x8899aa,.9),sun=new THREE.DirectionalLight(0xffffff,.95);sc.add(hemi,sun);
+sun.position.set(9,18,12);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-.0004;sun.shadow.normalBias=.04;Object.assign(sun.shadow.camera,{left:-26,right:26,top:26,bottom:-26});
+const M=(c,r=.6,m=0,o)=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:r,metalness:m},o||{})),V=(x,y,z)=>new THREE.Vector3(x,y,z),pk=[],foc={},INFO={};
+const add=(m,x,y,z,g)=>{m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;(g||sc).add(m);return m};
+const box=(w,h,d,mt,x,y,z,g)=>add(new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mt),x,y,z,g),cyl=(a,b,h,mt,x,y,z,g)=>add(new THREE.Mesh(new THREE.CylinderGeometry(a,b,h,32),mt),x,y,z,g);
+function G(id,fx,fy,fz,t,d){const g=new THREE.Group();g.userData.id=id;pk.push(g);sc.add(g);foc[id]=[fx,fy,fz];INFO[id]=[t,d];return g}
+function W(a,b,c,l){const mid=a.clone().lerp(b,.5);mid.y+=l;const m=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([a,mid,b]),32,.032,8),new THREE.MeshStandardMaterial({color:c,roughness:.7}));m.castShadow=true;sc.add(m);[a,b].forEach(q=>{const s=new THREE.Mesh(new THREE.SphereGeometry(.07,12,8),new THREE.MeshStandardMaterial({color:c,roughness:.4}));s.position.copy(q);sc.add(s)})}
+const tex=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.anisotropy=8;t.wrapS=t.wrapT=THREE.RepeatWrapping;return t};
+const woodT=tex(512,512,(x,w,h)=>{for(let i=0;i<h;i+=2){const s=175+Math.sin(i*.07)*14+Math.random()*10;x.fillStyle='rgb('+s+','+(s*.78|0)+','+(s*.55|0)+')';x.fillRect(0,i,w,2)}x.strokeStyle='#0002';for(let i=0;i<40;i++){x.beginPath();x.moveTo(0,Math.random()*h);x.bezierCurveTo(w/3,Math.random()*h,w*2/3,Math.random()*h,w,Math.random()*h);x.stroke()}}),
+soilT=tex(128,128,(x,w,h)=>{x.fillStyle='#ccc';x.fillRect(0,0,w,h);for(let i=0;i<1800;i++){x.fillStyle='hsl(25,25%,'+(45+Math.random()*50)+'%)';x.fillRect(Math.random()*w,Math.random()*h,2,2)}}),
+potT=tex(64,256,(x,w,h)=>{const q=x.createLinearGradient(0,0,0,h);q.addColorStop(0,'#c9744f');q.addColorStop(.12,'#9c4630');q.addColorStop(1,'#b25a3b');x.fillStyle=q;x.fillRect(0,0,w,h);for(let i=0;i<900;i++){x.fillStyle='rgba('+(i%2?'70,35,20':'255,210,180')+',.14)';x.fillRect(Math.random()*w,Math.random()*h,2,2)}}),
+bbT=tex(32,32,(x,w,h)=>{x.fillStyle='#f1efe8';x.fillRect(0,0,w,h);x.fillStyle='#8a8f98';for(let i=4;i<w;i+=8)for(let j=4;j<h;j+=8)x.fillRect(i,j,2,2)});
+woodT.repeat.set(3,1.6);soilT.repeat.set(3,3);bbT.repeat.set(16,9);
+const lab=(t,w,h,x,y,z,g,bg,fg,rx)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({toneMapped:false,map:tex(256,Math.round(256*h/w),(c,W,H)=>{c.fillStyle=bg;c.fillRect(0,0,W,H);c.fillStyle=fg;c.font='700 '+H*.5+'px sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(t,W/2,H/2)})}));m.rotation.x=rx;m.position.set(x,y,z);g.add(m)};
+const pc2=document.createElement('canvas');pc2.width=256;pc2.height=512;const pcx=pc2.getContext('2d'),phoneT=new THREE.CanvasTexture(pc2);phoneT.anisotropy=8;
+const woodM=M(0xffffff,.8,0,{map:woodT});woodT.repeat.set(4,2.6);
+const slab=box(38,1,22,woodM,1.5,-.5,0);[[-16.1,-9.6],[19.1,-9.6],[-16.1,9.6],[19.1,9.6]].forEach(q=>box(1.6,9,1.6,woodM,q[0],-5.5,q[1]));
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(500,500),M(0xdfe5ec,1));floor.rotation.x=-Math.PI/2;floor.position.y=-10;floor.receiveShadow=true;sc.add(floor);
+{const es=new THREE.Scene(),gc=document.createElement('canvas');gc.width=16;gc.height=256;const x=gc.getContext('2d'),gr=x.createLinearGradient(0,0,0,256);gr.addColorStop(0,'#dfe6f2');gr.addColorStop(.5,'#8e96a8');gr.addColorStop(1,'#2b2a33');x.fillStyle=gr;x.fillRect(0,0,16,256);
+es.add(new THREE.Mesh(new THREE.SphereGeometry(80,24,16),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(gc),side:THREE.BackSide})));
+[[20,30,20,14,8],[-30,24,6,8,14],[0,18,-34,22,6]].forEach(q=>{const t=new THREE.Mesh(new THREE.PlaneGeometry(q[3],q[4]),new THREE.MeshBasicMaterial({side:THREE.DoubleSide}));t.material.color.setRGB(7,7,7);t.position.set(q[0],q[1],q[2]);t.lookAt(0,0,0);es.add(t)});
+sc.environment=new THREE.PMREMGenerator(R).fromScene(es,.03).texture}
+const STEEL=M(0xcdd1d6,.27,1),GOLD=M(0xd9b24c,.22,1),BLK=M(0x131316,.42),CLR=color=>new THREE.MeshPhysicalMaterial({color,roughness:.08,clearcoat:1,transparent:true,opacity:.3,depthWrite:false,side:THREE.DoubleSide}),TUBE=new THREE.MeshPhysicalMaterial({color:0x9fc3e6,roughness:.15,clearcoat:1,transparent:true,opacity:.8});
+function rb(g,w,h,d,r,mt,x,y,z){const b=.03,sh=new THREE.Shape(),A=w/2-b,D=d/2-b,q=Math.max(.001,r-b);sh.moveTo(-A+q,-D);sh.lineTo(A-q,-D);sh.quadraticCurveTo(A,-D,A,-D+q);sh.lineTo(A,D-q);sh.quadraticCurveTo(A,D,A-q,D);sh.lineTo(-A+q,D);sh.quadraticCurveTo(-A,D,-A,D-q);sh.lineTo(-A,-D+q);sh.quadraticCurveTo(-A,-D,-A+q,-D);
+ const ge=new THREE.ExtrudeGeometry(sh,{depth:Math.max(.001,h-2*b),bevelEnabled:true,bevelThickness:b,bevelSize:b,bevelSegments:3,curveSegments:10});ge.rotateX(-Math.PI/2);ge.translate(0,b,0);return add(new THREE.Mesh(ge,mt),x,y,z,g)}
+const ovl=(g,t,w,d,y,x,z)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,d),new THREE.MeshStandardMaterial({map:t,transparent:true,roughness:.5,polygonOffset:true,polygonOffsetFactor:-2,depthWrite:false}));m.rotation.x=-Math.PI/2;m.position.set(x,y,z);m.receiveShadow=true;g.add(m);return m},
+lt=(t,w,h,f)=>tex(w,h,(c,W,H)=>{c.fillStyle=f;c.font='700 '+H*.55+'px sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(t,W/2,H/2)}),
+lathe=(g,pts,mt,x,y,z)=>add(new THREE.Mesh(new THREE.LatheGeometry(pts.map(p=>new THREE.Vector2(p[0],p[1])),40),mt),x,y,z,g),
+tube=(pts,r,mt)=>{const m=new THREE.Mesh(new THREE.TubeGeometry(Array.isArray(pts)?new THREE.CatmullRomCurve3(pts):pts,40,r,10),mt);m.castShadow=true;sc.add(m);return m},
+horiz=m=>{m.rotation.z=Math.PI/2;return m},
+glow=(hex,sz,g,x,y,z)=>{const s=new THREE.Sprite(new THREE.SpriteMaterial({map:tex(64,64,c=>{const q=c.createRadialGradient(32,32,0,32,32,32);q.addColorStop(0,'rgba(255,255,255,1)');q.addColorStop(.35,'rgba(255,255,255,.35)');q.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=q;c.fillRect(0,0,64,64)}),color:hex,blending:THREE.AdditiveBlending,transparent:true,depthWrite:false,opacity:0}));s.scale.set(sz,sz,1);s.position.set(x,y,z);s.raycast=()=>{};g.add(s);return s};
+/* textures */
+const gridT=tex(1024,640,(c,w,h)=>{c.fillStyle='#1b2127';c.fillRect(0,0,w,h);for(let i=0;i<=35;i++){c.strokeStyle=i%5?'rgba(255,255,255,.05)':'rgba(255,255,255,.14)';c.lineWidth=i%5?2:3;c.beginPath();c.moveTo(i*29.257,0);c.lineTo(i*29.257,h);c.stroke()}for(let j=0;j<=19;j++){c.strokeStyle=j%5?'rgba(255,255,255,.05)':'rgba(255,255,255,.14)';c.lineWidth=j%5?2:3;c.beginPath();c.moveTo(0,j*33.684);c.lineTo(w,j*33.684);c.stroke()}}),
+bbT2=tex(800,450,(c,w,h)=>{c.fillStyle='#d9d4c4';c.fillRect(0,h/2-12,w,24);c.fillStyle='rgba(0,0,0,.14)';c.fillRect(0,h/2-12,w,2);c.fillRect(0,h/2+10,w,2);c.fillStyle='#d23b3b';c.fillRect(30,40,740,3);c.fillStyle='#2f64d6';c.fillRect(30,407,740,3);
+ const ho=(x,y)=>{c.fillStyle='#b9b4a4';c.fillRect(x-5.5,y-5.5,11,11);c.fillStyle='#17171a';c.fillRect(x-3.5,y-3.5,7,7)};for(let i=0;i<30;i++){const x=40+i*24.6;for(let j=0;j<5;j++){ho(x,95+j*25.4);ho(x,h-95-j*25.4)}}
+ for(let i=0;i<25;i++){const x=48+i*28+Math.floor(i/5)*14;ho(x,58);ho(x,76);ho(x,h-58);ho(x,h-76)}c.fillStyle='#555';c.font='600 12px sans-serif';c.textAlign='center';[1,5,10,15,20,25,30].forEach(n=>c.fillText(n,40+(n-1)*24.6,h/2-18))}),
+espT=tex(1024,536,(c,w,h)=>{c.textAlign='center';c.fillStyle='#e6ebef';c.font='600 19px sans-serif';['EN','VP','VN','D34','D35','D32','D33','D25','D26','D27','D14','D12','D13','GND','VIN'].forEach((n,i)=>c.fillText(n,170.7+i*58.5,80));['D23','D22','TX0','RX0','D21','D19','D18','D5','TX2','RX2','D4','D2','D15','GND','3V3'].forEach((n,i)=>c.fillText(n,170.7+i*58.5,458));
+ c.font='700 46px sans-serif';c.fillText('ESP32',268,262);c.font='600 22px sans-serif';c.fillText('DEVKIT V1',268,296);c.font='600 17px sans-serif';c.fillText('EN',390,170);c.fillText('BOOT',390,372)}),
+modT=tex(280,260,(c,w,h)=>{c.fillStyle='#1c1c20';c.textAlign='center';c.font='700 34px sans-serif';c.fillText('ESPRESSIF',w/2,55);c.font='600 26px sans-serif';c.fillText('ESP-WROOM-32',w/2,100);c.font='500 17px sans-serif';c.fillText('FCC ID:2AC7Z-ESPWROOM32',w/2,135);c.fillText('IC:21098-ESPWROOM32',w/2,160);for(let a=0;a<9;a++)for(let b=0;b<9;b++)if(Math.random()>.5)c.fillRect(30+a*8,180+b*8,7,7)}),
+antT=tex(192,320,c=>{c.strokeStyle='#c9a24a';c.lineWidth=7;c.beginPath();let x=30,y=300;c.moveTo(x,y);for(let i=0;i<14;i++){if(i%2===0)y-=30;else x=x===30?160:30;c.lineTo(x,y)}c.stroke()}),
+relT=tex(560,460,c=>{c.fillStyle='#e8f5ec';c.font='700 24px sans-serif';c.textAlign='left';[['IN',170],['GND',230],['VCC',290]].forEach(a=>c.fillText(a[0],72,a[1]+8));c.textAlign='center';c.font='600 20px sans-serif';c.fillText('K1',300,64)}),
+termT=tex(160,400,c=>{c.fillStyle='#fff';c.font='700 22px sans-serif';c.textAlign='center';[['NO',60],['COM',200],['NC',340]].forEach(a=>c.fillText(a[0],40,a[1]+8))}),
+rlT=tex(240,200,c=>{c.fillStyle='#fff';c.textAlign='center';c.font='700 24px sans-serif';c.fillText('SRD-05VDC-SL-C',120,60);c.font='500 17px sans-serif';c.fillText('SONGLE   10A 250VAC',120,100);c.fillText('10A 30VDC',120,126)}),
+pumpT=tex(512,128,(c,w,h)=>{c.fillStyle='#e8eaee';c.fillRect(0,0,w,h);c.fillStyle='#14161a';c.font='700 54px sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('DC 5V  PUMP',w/2,h/2)}),
+spT=tex(512,160,(c,w,h)=>{c.fillStyle='#34c759';c.font='700 80px sans-serif';c.textAlign='center';c.fillText('5V 2A',w/2,95);c.fillStyle='#98989f';c.font='500 22px sans-serif';c.fillText('INPUT 100-240V ~ 50/60Hz',w/2,140)});
+/* desk */
+const rim=new THREE.DirectionalLight(0xa8c0ff,.5);rim.position.set(-14,9,-12);sc.add(rim);sun.color.setHex(0xfff2e2);
+rb(sc,35.6,.06,19.6,.6,M(0x0f1317,.9),1.5,0,0);ovl(sc,gridT,35,19,.066,1.5,0);
+const blobT=tex(128,128,c=>{const q=c.createRadialGradient(64,64,0,64,64,64);q.addColorStop(0,'rgba(0,0,0,.65)');q.addColorStop(.6,'rgba(0,0,0,.25)');q.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=q;c.fillRect(0,0,128,128)});
+[[-12.8,-3.6,3,3],[-6.5,-3,7.4,6.8],[-1.5,-3,3.6,3.6],[1.8,-3,3.2,2.8],[8,-.5,7,7],[-1.5,4,10.5,6.5],[5.6,4.2,4.4,3.8],[-9,4.4,4.6,3.4],[13.5,3.4,3.6,2.8],[-10,-3,3.4,3.4]].forEach(q=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(q[2],q[3]),new THREE.MeshBasicMaterial({map:blobT,transparent:true,depthWrite:false,opacity:.7}));m.rotation.x=-Math.PI/2;m.position.set(q[0],.075,q[1]);m.renderOrder=1;m.raycast=()=>{};sc.add(m)});
+/* rain basin, filter, pipe */
+let g=G('basin',-10,8,-3,'Rainwater catch basin','Collects rain. Water runs down through the filter into the reservoir. Volume collected is entered by hand in the research log.');
+lathe(g,[[.3,0],[.3,.7],[1.3,1.7],[2.4,2.3],[2.5,2.4],[2.4,2.4]],M(0x6f9fcf,.3,.7,{side:THREE.DoubleSide}),-10,7.5,-3);cyl(.12,.12,9.4,STEEL,-12.8,4.7,-3.6,g);box(3,.16,.16,STEEL,-11.4,8.7,-3.3,g);rb(g,2,.2,2,.2,STEEL,-12.8,.06,-3.6);
+g=G('filter',-10,5.8,-3,'Filter','Removes visible dirt and particles before storage (research component).');
+lathe(g,[[0,0],[.85,0],[.97,.1],[.97,2.9],[.85,3],[0,3]],CLR(0xdce8f5),-10,4.3,-3);cyl(.72,.72,2.6,M(0x3a3f46,.9),-10,5.8,-3,g);[4.3,7.2].forEach(y=>cyl(1.02,1.02,.22,STEEL,-10,y+.11,-3,g));
+tube([V(-10,4.2,-3),V(-10,3.75,-3),V(-9.2,3.5,-3),V(-8.4,3.55,-3)],.15,TUBE);
+/* tank and floats */
+g=G('tank',-6.5,2,-3,'Reservoir (rain tank)','Stores filtered rainwater. Two float switches report LOW and FULL to the ESP32. The pump only runs if LOW shows water.');
+rb(g,5.3,.25,4.8,.25,STEEL,-6.5,.06,-3);[[-9,-5.25],[-4,-5.25],[-9,-.75],[-4,-.75]].forEach(q=>cyl(.05,.05,3.2,STEEL,q[0],1.9,q[1],g));
+const gl=box(5,3.2,4.5,CLR(0xcfe6ff),-6.5,1.9,-3,g);gl.raycast=()=>{};
+const water=box(4.8,3,4.3,new THREE.MeshPhysicalMaterial({color:0x3a8fc9,roughness:.1,clearcoat:1,transparent:true,opacity:.6}),-6.5,1.8,-3,g);water.raycast=()=>{};
+[-5.25,-.75].forEach(z=>box(5.1,.07,.07,STEEL,-6.5,3.5,z,g));[-9,-4].forEach(x=>box(.07,.07,4.6,STEEL,x,3.5,-3,g));horiz(cyl(.28,.28,.5,GOLD,-3.95,.85,-3,g));lab('RAIN RESERVOIR',2.6,.4,-6.5,2.85,-.72,g,'#e9edf1','#1d2630',0);
+g=G('floatL',-8.2,.9,-2.7,'Float switch LOW','Closed when water is above the low mark. Wired to GPIO32 (INPUT_PULLUP). If open, the pump is blocked and the state becomes FAULT.');
+cyl(.05,.05,3.3,STEEL,-8.2,1.95,-2.7,g);box(.3,.2,.3,BLK,-8.2,3.65,-2.7,g);const fL=lathe(g,[[0,0],[.25,.04],[.34,.2],[.25,.38],[0,.42]],M(0x34c759,.3),-8.2,.65,-2.7);
+g=G('floatF',-8.2,2.7,-3.3,'Float switch FULL','Closed when the tank is full. Wired to GPIO33 (INPUT_PULLUP).');
+cyl(.05,.05,3.3,STEEL,-8.2,1.95,-3.3,g);box(.3,.2,.3,BLK,-8.2,3.65,-3.3,g);const fF=lathe(g,[[0,0],[.25,.04],[.34,.2],[.25,.38],[0,.42]],M(0x34c759,.3),-8.2,2.45,-3.3);
+/* pump */
+g=G('pump',-1.5,1,-3,'Water pump (5 V)','Moves water to the plant. Powered by a separate 5 V supply through the relay, with a flyback diode across it.');
+const pm=lathe(g,[[0,0],[.82,0],[.9,.06],[.9,1.35],[.82,1.42],[0,1.42]],M(0x2c3139,.35,.8),-1.5,.1,-3);lathe(g,[[.91,.3],[.91,1.05]],M(0xffffff,.5,0,{map:pumpT,side:THREE.DoubleSide}),-1.5,.1,-3);
+cyl(.78,.78,.14,STEEL,-1.5,1.59,-3,g);lathe(g,[[0,0],[.7,0],[.7,.35],[.5,.55],[0,.6]],CLR(0xcfe6ff),-1.5,1.66,-3);
+const rotP=new THREE.Group();rotP.position.set(-1.5,1.9,-3);g.add(rotP);cyl(.12,.12,.3,STEEL,0,0,0,rotP);for(let i=0;i<4;i++){const b=box(.55,.2,.07,M(0xd8dce2,.4),.3,0,0,rotP);b.position.set(Math.cos(i*1.5708)*.3,0,Math.sin(i*1.5708)*.3);b.rotation.y=-i*1.5708}
+[-2.75,-.25].forEach(x=>horiz(cyl(.2,.2,.7,M(0x5c6470,.4,.5),x,.9,-3,g)));[-1.85,-1.15].forEach(x=>box(.1,.3,.22,GOLD,x,.55,-3.95,g));
+const hose=new THREE.CatmullRomCurve3([V(.1,.9,-3),V(2.85,.9,-3),V(5,1.3,-2),V(6.6,3.6,-1.2),V(7.4,4,-.4)]);
+tube([V(-3.7,.85,-3),V(-3.3,.87,-3),V(-3.05,.9,-3)],.15,TUBE);tube([V(.1,.9,-3),V(.5,.9,-3),V(.8,.9,-3)],.15,TUBE);tube([V(2.85,.9,-3),V(3.6,.9,-3),V(5,1.3,-2),V(6.6,3.6,-1.2),V(7.4,4,-.4)],.15,TUBE);
+/* flow sensor */
+g=G('flow',1.8,1,-3,'Flow sensor YF-S201','YF-S201 Hall-effect turbine, about 450 pulses per litre (calibrate on the bench). GPIO27 counts pulses. The ESP32 stops the pump at 100 mL. No pulses in 2 s means FAULT.');
+rb(g,1.5,1.2,1.3,.3,M(0x23272d,.5),1.8,.3,-3);[1,2.6].forEach(x=>{horiz(cyl(.3,.3,.7,M(0x23272d,.5),x,.9,-3,g));const t=new THREE.Mesh(new THREE.TorusGeometry(.3,.06,8,24),STEEL);t.rotation.y=Math.PI/2;t.position.set(x+(x<1.8?-.2:.2),.9,-3);g.add(t)});
+const tr=new THREE.Mesh(new THREE.TorusGeometry(.42,.07,12,32),STEEL);tr.rotation.x=Math.PI/2;tr.position.set(1.8,1.52,-3);g.add(tr);cyl(.4,.4,.04,CLR(0xcfe6ff),1.8,1.56,-3,g);
+const rotF=new THREE.Group();rotF.position.set(1.8,1.5,-3);g.add(rotF);cyl(.08,.08,.1,GOLD,0,0,0,rotF);for(let i=0;i<4;i++){const b=box(.34,.05,.1,M(0xe8e8ec,.4),0,0,0,rotF);b.position.set(Math.cos(i*1.5708)*.2,0,Math.sin(i*1.5708)*.2);b.rotation.y=-i*1.5708}
+rb(g,.4,.3,.3,.04,M(0xefefe8,.5),1.8,.8,-2.2);
+/* pot, plant, sensors */
+const soilM=M(0x6b4a2f,1,0,{map:soilT});
+g=G('pot',8,3,-.5,'Plant pot','Urban garden test pot. Soil moisture rises about 12 points per 100 mL dose in this simulation.');
+const clay=M(0xffffff,.8,0,{map:potT,side:THREE.DoubleSide});lathe(g,[[0,0],[2,0],[2.9,.3],[3,.42],[2.9,.44],[2,.16],[0,.16]],clay,8,.06,-.5);lathe(g,[[0,0],[1.7,0],[1.8,.1],[2.4,3],[2.55,3.1],[2.55,3.3],[2.3,3.3],[2.3,3.15]],clay,8,.2,-.5);cyl(2.28,2.28,.2,soilM,8,3.2,-.5,g);
+const pl=new THREE.Group();pl.position.set(8,3.3,-.8);g.add(pl);
+{const lf=new THREE.Shape();lf.moveTo(0,0);lf.bezierCurveTo(.28,.2,.5,.85,0,1.35);lf.bezierCurveTo(-.5,.85,-.28,.2,0,0);const LG=new THREE.ShapeGeometry(lf,14);LG.rotateX(-Math.PI/2);cyl(.05,.09,1.5,M(0x4d7a3a,.8),0,.75,0,pl);
+ for(let i=0;i<11;i++){const s=new THREE.Group();s.rotation.y=i*2.4;s.position.y=.25+i*.12;pl.add(s);const t=new THREE.Group();t.rotation.z=.25+(i%4)*.12;s.add(t);const l=new THREE.Mesh(LG,M(i%3?0x25612f:0x2f7a3b,.6,0,{side:THREE.DoubleSide}));l.rotation.y=-Math.PI/2;l.scale.setScalar(.85+(i%3)*.15);l.castShadow=true;t.add(l)}}
+g=G('soil',7.2,3.3,.3,'Capacitive soil moisture sensor v1.2','Corrosion-resistant capacitive probe with a TLC555 oscillator and 3.3 V regulator. Analog output (about 1.2 V wet to 3.0 V dry, typical) goes to GPIO34 (ADC1). The ESP32 converts the ADC value to percent. Raw, Relative and Calibrated modes are in Settings. Keep the soil line below the printed marker.');
+const sg=new THREE.Group();sg.position.set(7.2,3.1,.2);sg.rotation.y=.1;g.add(sg);
+{const sh=new THREE.Shape(),w=.45,L=1.65;sh.moveTo(-w+.1,L);sh.lineTo(w-.1,L);sh.quadraticCurveTo(w,L,w,L-.1);sh.lineTo(w,-L+.55);sh.lineTo(.22,-L+.06);sh.quadraticCurveTo(.2,-L,.14,-L);sh.lineTo(-.14,-L);sh.quadraticCurveTo(-.2,-L,-.22,-L+.06);sh.lineTo(-w,-L+.55);sh.lineTo(-w,L-.1);sh.quadraticCurveTo(-w,L,-w+.1,L);
+ const ge=new THREE.ExtrudeGeometry(sh,{depth:.06,bevelEnabled:true,bevelThickness:.012,bevelSize:.012,bevelSegments:2});ge.translate(0,0,-.03);add(new THREE.Mesh(ge,new THREE.MeshPhysicalMaterial({color:0x0d1f18,roughness:.32,clearcoat:.6,clearcoatRoughness:.3})),0,0,0,sg)}
+const senT=tex(180,660,c=>{c.fillStyle='rgba(176,190,184,.5)';c.fillRect(40,290,14,250);c.fillRect(126,290,14,250);for(let i=0;i<14;i++){const y=300+i*17;if(i%2)c.fillRect(54,y,60,8);else c.fillRect(66,y,60,8)}
+ c.fillStyle='#e9ece6';c.fillRect(30,262,120,3);c.font='600 13px sans-serif';c.textAlign='center';c.fillText('GND   VCC   AOUT',90,88);c.font='500 11px sans-serif';c.fillText('MAX LEVEL',90,254);c.save();c.translate(20,330);c.rotate(-Math.PI/2);c.font='500 12px sans-serif';c.fillText('Capacitive Soil Moisture Sensor v1.2',0,0);c.restore()});
+const fp=new THREE.Mesh(new THREE.PlaneGeometry(.88,3.28),new THREE.MeshStandardMaterial({map:senT,transparent:true,roughness:.4,polygonOffset:true,polygonOffsetFactor:-2,depthWrite:false}));fp.position.z=.047;sg.add(fp);
+box(.28,.22,.05,BLK,-.15,.95,.055,sg);box(.34,.2,.06,BLK,.2,.95,.06,sg);box(.2,.1,.03,STEEL,.2,.8,.05,sg);for(let k=0;k<4;k++){box(.05,.03,.02,STEEL,-.31,.88+k*.05,.05,sg);box(.05,.03,.02,STEEL,.01,.88+k*.05,.05,sg)}
+[[-.28,.62],[0,.68],[.3,.6],[-.3,.45],[.28,.42]].forEach(q=>box(.1,.07,.04,M(0xc8b89a,.5),q[0],q[1],.05,sg));[[.3,.5],[-.12,.55],[.1,.5]].forEach(q=>box(.09,.05,.03,BLK,q[0],q[1],.05,sg));
+box(.6,.24,.2,M(0xe9e6df,.5),0,1.52,.11,sg);[-.17,0,.17].forEach(x=>box(.04,.25,.04,GOLD,x,1.72,.11,sg));
+g=G('temp',8.9,3.3,.3,'DS18B20 waterproof probe','1-Wire digital probe, plus or minus 0.5 C, stainless sheath. Measures soil temperature on GPIO4 with a 4.7 k pull-up. The pump condition needs soil AND temperature below the thresholds.');
+lathe(g,[[0,0],[.08,.02],[.13,.12],[.14,.3],[.14,1.7]],STEEL,8.9,2.15,.3);cyl(.19,.19,.9,M(0x15161a,.6),8.9,4.2,.3,g);
+/* ESP32 devkit on breadboard */
+g=G('esp',-1.5,.8,4,'ESP32 board','ESP32 DevKit V1 (ESP-WROOM-32, 3.3 V logic). Reads sensors, applies the flowchart logic, drives the relay on GPIO26 and serves the app over Wi-Fi.');
+rb(g,8,.35,4.5,.2,M(0xece8dc,.5),-1.5,.06,4);ovl(g,bbT2,8,4.5,.412,-1.5,4);rb(g,4.2,.12,2.2,.12,M(0x0c1220,.35),-1.5,.56,4);ovl(g,espT,4.2,2.2,.685,-1.5,4);
+[3.1,4.9].forEach(z=>{rb(g,3.7,.15,.25,.03,BLK,-1.22,.41,z);for(let i=0;i<15;i++)box(.08,.03,.08,GOLD,-2.9+i*.24,.7,z,g)});
+rb(g,1.4,.22,1.3,.05,STEEL,-1,.68,4);ovl(g,modT,1.35,1.2,.905,-1,4);rb(g,.9,.05,1.5,.02,M(0x0b0b0e,.5),.1,.68,4);ovl(g,antT,.9,1.5,.735,.1,4);
+rb(g,.8,.3,.7,.04,STEEL,-3.4,.68,4);box(.06,.14,.42,BLK,-3.78,.83,4,g);box(.42,.07,.42,BLK,-2.8,.72,4.55,g);cyl(.04,.04,.01,M(0xdddddd),-2.9,.76,4.45,g);box(.4,.12,.22,BLK,-2.8,.74,3.45,g);[-2.95,-2.8,-2.65].forEach(x=>box(.07,.02,.12,STEEL,x,.68,3.25,g));box(.2,.02,.1,STEEL,-2.8,.68,3.7,g);
+[3.4,4.6].forEach(z=>{rb(g,.5,.14,.5,.04,STEEL,-2,.68,z);cyl(.14,.14,.1,BLK,-2,.89,z,g)});
+[[-1.5,3.55,.16,.08,0x1b1b1f],[-1.35,3.55,.1,.06,0xc8b89a],[-1.5,4.45,.16,.08,0x1b1b1f],[-1.35,4.45,.1,.06,0xc8b89a],[-1.1,3.5,.1,.06,0xc8b89a],[-.5,3.5,.16,.08,0x1b1b1f],[-.5,4.5,.1,.06,0xc8b89a]].forEach(q=>box(q[2],.05,q[3],M(q[4],.5),q[0],.715,q[1],g));
+box(.2,.06,.12,M(0xff3b30,.3,0,{emissive:0xff3b30}),-1.75,.72,3.7,g);const eL=box(.2,.06,.12,M(0x0a84ff,.3,0,{emissive:0x0a84ff}),-1.75,.72,4.3,g);
+const eLg=glow(0x0a84ff,1.5,g,-1.75,.9,4.3),pwG=glow(0xff3b30,1.2,g,-1.75,.9,3.7);
+const rg=new THREE.Group();rg.position.set(1.5,.6,3.2);g.add(rg);horiz(lathe(rg,[[0,-.35],[.1,-.34],[.15,-.26],[.12,-.2],[.12,.2],[.15,.26],[.1,.34],[0,.35]],M(0xd8be86,.45),0,0,0));[[-.17,0xe6c200],[-.06,0x6a2c91],[.05,0xd23b3b],[.2,0xb08d2f]].forEach(q=>horiz(cyl(.125,.125,.05,M(q[1],.4),q[0],0,0,rg)));
+horiz(cyl(.11,.11,.6,BLK,1.5,.55,4,g));horiz(cyl(.115,.115,.08,STEEL,1.65,.55,4,g));cyl(.3,.3,.7,M(0x1d3a8a,.4),1.6,.72,4.7,g);box(.08,.6,.02,M(0xdddddd),1.6,.74,4.4,g);
+/* relay module */
+g=G('relay',5.6,.8,4.2,'5 V relay module','Single-channel 5 V relay module (SRD-05VDC-SL-C, opto-isolated). Active LOW on GPIO26. Relay ON switches the pump supply. Relay OFF after 100 mL.');
+rb(g,2.8,.15,2.3,.1,M(0x0c5a36,.4),5.6,.06,4.2);ovl(g,relT,2.8,2.3,.218,5.6,4.2);
+const rc=rb(g,1.1,.95,1.1,.08,new THREE.MeshPhysicalMaterial({color:0x2a63c9,roughness:.3,clearcoat:.8}),5.4,.21,3.95);ovl(g,rlT,1.0,.9,1.17,5.4,3.95);
+rb(g,.8,.7,2,.05,M(0x238a40,.5),6.6,.21,4.2);ovl(g,termT,.8,2,.915,6.6,4.2);[3.5,4.2,4.9].forEach(z=>{cyl(.17,.17,.08,STEEL,6.72,.95,z,g);box(.26,.02,.05,M(0x222),6.72,1,z,g).rotation.y=z*3;box(.03,.28,.34,BLK,7,.5,z,g)});
+rb(g,.3,.3,.9,.03,BLK,4.4,.21,4.2);[3.9,4.2,4.5].forEach(z=>box(.05,.3,.05,GOLD,4.4,.6,z,g));
+box(.6,.18,.35,BLK,4.9,.28,4.95,g);const tq=cyl(.13,.13,.2,BLK,5.5,.31,5,g);box(.08,.03,.3,M(0xd8be86,.5),5.2,.28,3.2,g);horiz(cyl(.05,.05,.3,M(0xd8761b,.3),5.9,.26,4.95,g));
+const rL=box(.2,.07,.13,M(0xff3b30,.3,0,{emissive:0x000000}),6,.25,5.2,g),gL=box(.2,.07,.13,M(0x30d158,.3,0,{emissive:0x30d158}),6.3,.25,5.2,g);const rLg=glow(0xff3b30,1.3,g,6,.45,5.2),gLg=glow(0x30d158,1.1,g,6.3,.45,5.2);
+/* supply */
+g=G('supply',-8,.9,4.4,'5 V supply','Separate rail for the pump and relay. Common GND with the ESP32.');
+rb(g,3,1.1,2,.3,M(0x2b2f36,.45),-9,.06,4.4);ovl(g,spT,2.4,.75,1.17,-9,4.4);horiz(cyl(.25,.25,.5,BLK,-7.3,.6,4.4,g));glow(0x34c759,.9,g,-10.2,.9,3.6).material.opacity=.7;
+tube([V(-10.5,.6,4.4),V(-12,.25,5.2),V(-14,.14,6),V(-15.5,.12,6.3)],.1,M(0x111114,.6));
+/* phone */
+g=G('phone',13.5,2.5,4,'Phone app','Live copy of the app. Click the phone to open it full size. Close it with the X above.');g.position.set(13.5,2.5,4);g.rotation.x=-.3;
+const pg=new THREE.Group();pg.rotation.x=Math.PI/2;g.add(pg);rb(pg,2.5,.25,4.8,.4,M(0x111418,.25,.7),0,-.125,0);const ps=new THREE.Mesh(new THREE.PlaneGeometry(2.2,4.4),new THREE.MeshBasicMaterial({map:phoneT,toneMapped:false}));ps.position.z=.14;g.add(ps);rb(sc,2.2,.15,1.5,.1,M(0x2b2f36,.5),13.5,.06,3.4);
+/* wires with data pulses */
+const WP=[],P=(x,z)=>V(x,.8,z||3.05),WR=(a,b,c,l,mode,rev)=>{const mid=a.clone().lerp(b,.5);mid.y+=l;const cv=new THREE.CatmullRomCurve3([a,mid,b]);W(a,b,c,l);const col=new THREE.Color(c).lerp(new THREE.Color(0xffffff),.55);for(let k=0;k<2;k++){const m=new THREE.Mesh(new THREE.SphereGeometry(.085,10,8),new THREE.MeshBasicMaterial({color:col,toneMapped:false}));m.visible=false;m.raycast=()=>{};sc.add(m);WP.push({cv,m,mode,rev,u:k/2})}};
+WR(P(-2.18),V(7.2,4.8,.2),0xffd60a,3.5,'a',1);WR(V(-.5,.8,4.95),V(8.9,4.6,.3),0xff9500,4.5,'a',1);WR(P(-.74),V(1.8,1,-2.2),0xffffff,3,'f',1);WR(P(-1.7),V(-8.2,3.8,-2.7),0xaf52de,3.4,'a',1);WR(P(-1.46),V(-8.2,3.8,-3.3),0x5ac8fa,4.2,'a',1);
+WR(P(-.98),V(4.4,.8,4.2),0x30d158,1.8,'p',0);WR(V(6.72,1.05,3.5),V(-1.85,.7,-3.95),0xff3b30,3.4,'p',0);WR(V(-7.3,.75,4.1),V(6.72,1.05,4.2),0xb02020,1.6,'a',0);WR(V(-7.3,.75,4.7),P(.46),0xb02020,1.4,'a',0);WR(V(-7.3,.55,4.9),P(.22),0x222222,1.2,'a',0);
+const drops=[...Array(8)].map(()=>{const d=new THREE.Mesh(new THREE.SphereGeometry(.1),new THREE.MeshBasicMaterial({color:0x5ac8fa}));d.visible=false;sc.add(d);return d});
+const RAIN=[...Array(36)].map(()=>{const d=new THREE.Mesh(new THREE.CylinderGeometry(.03,.03,.5,5),new THREE.MeshBasicMaterial({color:0x9fd0ff,transparent:true,opacity:.7}));d.position.set(-10,8.5+Math.random()*8,-3);d.raycast=()=>{};sc.add(d);return d});
+function anim(t,dt){const on=S.pump&&!S.block;rotP.rotation.y+=dt*(S.pump?20:0);rotF.rotation.y+=dt*(on?16:0);pm.position.y=.1+(S.pump?Math.sin(t*90)*.012:0);
+ eLg.material.opacity=.35+.5*Math.max(0,Math.sin(t*3));pwG.material.opacity=.5;rLg.material.opacity=S.pump?.95:0;gLg.material.opacity=.6;rc.scale.y=S.pump?1.025:1;
+ pl.rotation.z=Math.sin(t*1.2)*.025;pl.rotation.x=Math.cos(t*.9)*.02;
+ RAIN.forEach(d=>{d.visible=S.rain;if(!S.rain)return;d.position.y-=dt*16;if(d.position.y<8.6){const a=Math.random()*6.28,r=Math.sqrt(Math.random())*1.9;d.position.set(-10+Math.cos(a)*r,15+Math.random()*3,-3+Math.sin(a)*r)}});
+ WP.forEach(w=>{const a=w.mode==='a'||(w.mode==='p'&&S.pump)||(w.mode==='f'&&on);w.m.visible=a;if(!a)return;w.u=(w.u+dt*.45)%1;w.m.position.copy(w.cv.getPoint(w.rev?1-w.u:w.u))})}
+/* part markers */
+const MK={basin:['Catch basin','Collects rainwater'],filter:['Filter','Removes debris'],tank:['Rain tank','Stores water, two floats'],floatL:['Float LOW','Blocks pump if open'],floatF:['Float FULL','Tank full signal'],pump:['Pump 5 V','Delivers 100 mL per dose'],flow:['Flow sensor','Counts pulses, YF-S201'],pot:['Plant pot','Test soil and plant'],soil:['Soil sensor','Capacitive, ADC GPIO34'],temp:['DS18B20','Soil temperature, GPIO4'],esp:['ESP32','Decides, logs, Wi-Fi'],relay:['Relay 5 V','GPIO26 switches the pump'],supply:['5 V supply','Pump and relay power'],phone:['Phone app','Click to open']},
+MKO={soil:[-1.4,2.4,0],temp:[1.4,2.4,0],pot:[0,3.4,2.4],floatL:[-1.8,2.4,1.4],floatF:[-1.8,1.6,-1.4],pump:[0,2.8,0],esp:[0,2.8,0],basin:[0,3,0]},MKB=[];let mkOn=true;
+Object.keys(MK).forEach((id,i)=>{const b=document.createElement('button');b.className='mk';b.dataset.id=id;b.innerHTML='<i>'+(i+1)+'</i><span><b>'+MK[id][0]+'</b><em>'+MK[id][1]+'</em></span>';b.onclick=()=>pick(id);$('#mks').appendChild(b);const f=foc[id],o=MKO[id]||[0,2.4,0];MKB.push({b,a:V(f[0]+o[0],f[1]+o[1],f[2]+o[2])})});
+function marks(){const m=$('#mks');if(!S.lbl){if(mkOn){m.style.display='none';mkOn=false}return}if(!mkOn){m.style.display='';mkOn=true}const w=st.clientWidth,h=st.clientHeight;MKB.forEach(k=>{const v=k.a.clone().project(cam),s=k.b.style;if(v.z>1){s.display='none';return}s.display='flex';s.transform='translate('+((v.x*.5+.5)*w-12)+'px,'+((-v.y*.5+.5)*h-12)+'px)'})}
+/* camera */
+const O={th:.55,ph:1.05,r:38,tg:V(1.5,1,0),td:V(1.5,1,0),rd:38};let hl=null,sel=null;
+function size(){const w=st.clientWidth,h=st.clientHeight;R.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix()}new ResizeObserver(size).observe(st);
+const pts={};let pd=0,dn=null;R.domElement.onpointerdown=e=>{pts[e.pointerId]=[e.clientX,e.clientY];dn={x:e.clientX,y:e.clientY,th:O.th,ph:O.ph};R.domElement.setPointerCapture(e.pointerId)};
+R.domElement.onpointermove=e=>{if(pts[e.pointerId])pts[e.pointerId]=[e.clientX,e.clientY];const k=Object.values(pts);if(k.length===2){dn=null;const d=Math.hypot(k[0][0]-k[1][0],k[0][1]-k[1][1]);if(pd)O.rd=Math.max(8,Math.min(90,O.rd*pd/d));pd=d;return}if(!dn)return;O.th=dn.th-(e.clientX-dn.x)*.006;O.ph=Math.max(.25,Math.min(1.5,dn.ph-(e.clientY-dn.y)*.006))};
+R.domElement.onpointerup=e=>{delete pts[e.pointerId];pd=0;if(dn&&Math.hypot(e.clientX-dn.x,e.clientY-dn.y)<5){const b=R.domElement.getBoundingClientRect(),ray=new THREE.Raycaster();ray.setFromCamera({x:(e.clientX-b.left)/b.width*2-1,y:-(e.clientY-b.top)/b.height*2+1},cam);const h=ray.intersectObjects(pk,true)[0];if(h){let o=h.object;while(o&&!o.userData.id)o=o.parent;if(o){pick(o.userData.id);if(o.userData.id==='phone')openP()}}}dn=null};
+R.domElement.onwheel=e=>{e.preventDefault();O.rd=Math.max(8,Math.min(90,O.rd+e.deltaY*.04))};
+function pick(id){if(hl)hl.forEach(m=>m.material=m.userData.o);hl=[];const gr=pk.find(p=>p.userData.id===id);gr.traverse(m=>{if(m.material&&m.material.emissive){m.userData.o=m.material;m.material=m.material.clone();m.material.emissive.setHex(0x0b2a60);hl.push(m)}});
+ const f=foc[id];O.td.set(f[0],f[1],f[2]);O.rd=19;sel=id;$('#info').innerHTML='<b>'+INFO[id][0]+'</b>'+INFO[id][1];$$('#chips button,.mk').forEach(b=>b.classList.toggle('on',b.dataset.id===id))}
+Object.keys(INFO).forEach(id=>{const b=document.createElement('button');b.textContent=INFO[id][0].replace(/ \(.*/,'');b.dataset.id=id;b.onclick=()=>pick(id);$('#chips').appendChild(b)});
+/* theme */
+function theme(t){S.theme=t;const e=t==='auto'?(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'):t,d=e==='dark';document.documentElement.dataset.theme=e;$('#dm').checked=d;const bg=new THREE.Color(d?0x0b0c10:0xdde2e9);sc.background=bg;sc.fog=new THREE.Fog(bg,80,190);slab.material.color.setHex(d?0x4a4650:0x8f7b68);floor.material.color.setHex(d?0x0e0f13:0xcfd5dd);hemi.intensity=d?.18:.3;sun.intensity=d?1:1.15;$$('[data-k=theme] button').forEach(b=>b.classList.toggle('on',b.dataset.v===t))}
+$('#thm').onclick=()=>theme(document.documentElement.dataset.theme==='dark'?'light':'dark');
+/* frame */
+let last=performance.now(),tt=0;
+(function loop(now){requestAnimationFrame(loop);const dt=Math.min(.1,(now-last)/1000);last=now;tt+=dt;S.acc=Math.min(S.acc+dt*S.spd,400);while(S.acc>=1){S.acc--;tick()}
+ O.tg.lerp(O.td,.08);O.r+=(O.rd-O.r)*.08;cam.position.set(O.tg.x+O.r*Math.sin(O.ph)*Math.sin(O.th),O.tg.y+O.r*Math.cos(O.ph),O.tg.z+O.r*Math.sin(O.ph)*Math.cos(O.th));cam.lookAt(O.tg);
+ const k=Math.max(.001,S.tank/100);water.scale.y=k;water.position.y=.25+1.5*k;fL.material.color.setHex(S.tank>10?0x34c759:0xff3b30);fF.material.color.setHex(S.tank>92?0x34c759:0x8e8e93);
+ pm.material.emissive.setHex(S.pump?0x7a3d00:0);rL.material.emissive.setHex(S.pump?0xff3b30:0);eL.material.emissive.setHex(S.st==='FAULT'&&Math.floor(tt*3)%2?0xff3b30:0x0a84ff);
+ soilM.color.setRGB(.42-.2*S.m/100,.29-.13*S.m/100,.18-.08*S.m/100);pl.scale.setScalar(.7+.5*S.m/100);
+ drops.forEach((d,i)=>{const on=S.pump&&!S.block;d.visible=on;if(on)d.position.copy(hose.getPoint(((tt*.7+i/8)%1)))});anim(tt,dt);marks();R.render(sc,cam);if(S.snap){S.snap=false;R.domElement.toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='irrigence-figure.png';a.click()})}})(performance.now());
+/* UI */
+const fmt=s=>{const m=Math.floor(s/60);return m+':'+String(s%60).padStart(2,'0')};
+function ui(){const v=S.mode==='raw'?Math.round(S.adc):(S.mode==='rel'?S.pr:S.pc);
+ $('#sv').textContent=S.mode==='raw'?v+' ADC':v.toFixed(0)+' %';$('#sm2').textContent=({raw:'Raw reading',rel:'Relative, default range',cal:S.cal?'Calibrated':'Not calibrated yet'})[S.mode]+' · below '+S.thS+' % is dry';
+ $('#rg').style.strokeDashoffset=326.7*(1-S.pc/100);$('#tv').textContent=S.temp+' °C';$('#tt').textContent='below '+S.thT+' °C needed';
+ $('#kv').textContent=S.tank>92?'Full':S.tank>10?'OK':'Low';$('#kt').textContent=Math.round(S.tank)+' % · float LOW '+(S.tank>10?'closed':'open');
+ $('#pv').textContent=S.pump?'ON':'OFF';$('#pt').textContent=S.pump?'Relay ON · '+Math.round(S.dose)+' of 100 mL':'Relay OFF';$('#stv').textContent=S.st;$('#stt').textContent=S.st==='REST'?'Next dose in '+fmt(S.rest):'Dry readings '+S.cnt+'/3';
+ $('#wb').innerHTML=S.fault&&S.st==='FAULT'?'<div class="warn"><span>'+S.fault+'</span><button id="cf">Clear</button></div>':'';const cf=$('#cf');if(cf)cf.onclick=()=>{S.st='IDLE';S.fault=''};
+ $('#lg').innerHTML=S.log.slice(-40).reverse().map(r=>'<div class="lg"><span>'+fmt(r.t)+'</span><span>'+r.adc+' · '+r.pc+'% · '+r.temp+'°C</span><span>'+r.note+'</span></div>').join('')||'<span class="sm">Waiting for the first reading.</span>';
+ const n=Math.max(1,S.n),a=[['Readings',S.n],['Reliability',(S.ok/n*100).toFixed(0)+' %'],['Doses',S.doses],['Delivered',S.vol+' mL'],['MAE relative',(S.eR/n).toFixed(1)+' %'],['MAE calibrated',(S.eC/n).toFixed(1)+' %'],['% error',(S.pe/n).toFixed(1)+' %'],['Tank',Math.round(S.tank)+' %']];
+ $('#an').innerHTML=a.map(x=>'<div class="card"><div class="sm">'+x[0]+'</div><div class="v">'+x[1]+'</div></div>').join('');
+ $('#a1').textContent=S.thS+' %';$('#a2').textContent=S.thT+' °C';$('#a3').textContent=S.temp+' °C';$('#cs').textContent='Dry '+S.cd+' · Wet '+S.cw+(S.cal?' (calibrated)':' (defaults)');
+ $('#wn').disabled=S.pump||S.st==='FAULT';$$('[data-k=mode] button').forEach(b=>b.classList.toggle('on',b.dataset.v===S.mode));$$('[data-k=spd] button').forEach(b=>b.classList.toggle('on',+b.dataset.v===S.spd));$('#blk').textContent='Block hose: '+(S.block?'on':'off');scr();spark();vsync()}
+$$('nav button').forEach(b=>b.onclick=()=>{$$('nav button').forEach(x=>x.classList.toggle('on',x===b));$$('.tab').forEach(t=>t.classList.toggle('on',t.id===b.dataset.t))});
+$$('.seg').forEach(s=>s.onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=s.dataset.k;if(k==='theme')theme(b.dataset.v);else if(k==='mode')S.mode=b.dataset.v;else S.spd=+b.dataset.v;ui()});
+$('#r1').oninput=e=>{S.thS=+e.target.value;ui()};$('#r2').oninput=e=>{S.thT=+e.target.value;ui()};$('#r3').oninput=e=>{S.temp=+e.target.value;ui()};
+$('#cd').onclick=()=>{S.cd=Math.round(adcOf(0));S.cal=true;measure();ui()};$('#cw').onclick=()=>{S.cw=Math.round(adcOf(100));S.cal=true;measure();ui()};
+$('#rain').onclick=()=>{S.tank=Math.min(100,S.tank+30);ui()};$('#drain').onclick=()=>{S.tank=8;ui()};$('#blk').onclick=()=>{S.block=!S.block;ui()};
+let ct=0;$('#wn').onclick=e=>{if(!ct){e.target.textContent='Tap again to water 100 mL';ct=setTimeout(()=>{ct=0;e.target.textContent='Water 100 mL'},3000);return}clearTimeout(ct);ct=0;e.target.textContent='Water 100 mL';if(S.tank>10)startDose();else{S.st='FAULT';S.fault='Float LOW: tank empty, pump blocked'}ui()};
+$('#csv').onclick=()=>{const t='time_s,adc,soil_pct,temp_c,pump,delivered_ml,note\n'+S.log.map(r=>[r.t,r.adc,r.pc,r.temp,r.pump,r.vol,r.note].join(',')).join('\n'),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/csv'}));a.download='irrigence-log.csv';a.click()};
+const HINT='<b>Drag to rotate, click a part</b>Scroll or pinch to zoom. Click the phone to open the app.';
+function quality(h){R.setPixelRatio(h?Math.min(devicePixelRatio,2):1);sun.shadow.mapSize.set(h?2048:1024,h?2048:1024);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}size()}
+function look(th,ph,r,x,y,z){O.td.set(x,y,z);O.rd=r;const a=O.th,b=O.ph,t0=performance.now();(function f(n){const k=Math.min(1,(n-t0)/650),e=k*k*(3-2*k);O.th=a+(th-a)*e;O.ph=b+(ph-b)*e;if(k<1)requestAnimationFrame(f)})(t0)}
+const CAM=[[.5,1,38,1.5,1,0],[.12,.85,20,1,1,3.5],[0,.3,36,1.5,0,0]];
+const TUT=[['basin','1. Collect rain','Rain lands in the catch basin and runs through the filter. This is the research water source.'],['tank','2. Store and watch the level','Two float switches report LOW and FULL. The pump is blocked when LOW is open.'],['soil','3. Sense soil and temperature','The capacitive sensor feeds the ADC. The DS18B20 gives soil temperature. Both must be below the thresholds.'],['esp','4. The ESP32 decides','3 dry readings in a row, soil AND temperature below threshold, tank OK. It records every reading.'],['relay','5. Relay and pump','Relay ON starts the pump. Relay OFF after 100 mL.'],['flow','6. Measure 100 mL','Flow pulses count the delivered volume. No pulses in 2 s stops the pump.'],['phone','7. Open the phone','Click the phone to open the app. Close it with the X above.']];
+function tut(i){if(i<0||i>=TUT.length){$('#tg').checked=false;$('#info').innerHTML=HINT;return}const s=TUT[i];pick(s[0]);$('#info').innerHTML='<b>'+s[1]+'</b>'+s[2]+'<div class="tn"><button id="tb"'+(i?'':' disabled')+'>Back</button><button id="tk">Skip</button><button id="tx">'+(i===TUT.length-1?'Done':'Next')+'</button></div>';$('#tb').onclick=()=>tut(i-1);$('#tx').onclick=()=>tut(i+1);$('#tk').onclick=()=>tut(-1)}
+const ov=$('#ov'),openP=()=>{ov.classList.add('on');$('#mn').classList.remove('on')},closeP=()=>ov.classList.remove('on');
+$('#px').onclick=closeP;ov.onclick=e=>{if(e.target===ov)closeP()};$('#op').onclick=openP;addEventListener('keydown',e=>{if(e.key==='Escape')closeP()});
+$('#prt').classList.toggle('on',innerWidth>900);$('#pb').onclick=()=>$('#prt').classList.toggle('on');$('#mm').onclick=()=>{$('#vp').classList.remove('on');$('#mn').classList.toggle('on')};$('#vb').onclick=()=>{$('#mn').classList.remove('on');$('#vp').classList.toggle('on')};$('#tg').onchange=e=>tut(e.target.checked?0:-1);$('#hq').onchange=e=>quality(e.target.checked);$('#dm').onchange=e=>theme(e.target.checked?'dark':'light');$('#cv').onclick=e=>{const b=e.target.closest('button');if(b)look(...CAM[+b.dataset.v])};
+function spark(){const a=S.log.slice(-60).map(r=>r.pc);$('#sp').innerHTML=a.length>1?'<polyline fill="none" stroke="var(--blue)" stroke-width="2.5" stroke-linejoin="round" points="'+a.map((v,i)=>(i/(a.length-1)*300).toFixed(1)+','+(58-v*.56).toFixed(1)).join(' ')+'"/>':''}
+function scr(){const d=document.documentElement.dataset.theme==='dark',x=pcx,ink=d?'#f2f2f7':'#1c1c1e',mu='#8e8e93';x.fillStyle=d?'#000':'#f2f2f7';x.fillRect(0,0,256,512);x.fillStyle=d?'#1c1c1e':'#fff';
+ [[12,70,232,150],[12,232,110,96],[134,232,110,96],[12,338,110,96],[134,338,110,96]].forEach(r=>{x.beginPath();if(x.roundRect)x.roundRect(r[0],r[1],r[2],r[3],16);else x.rect(r[0],r[1],r[2],r[3]);x.fill()});
+ x.fillStyle=ink;x.font='700 26px sans-serif';x.fillText('Garden',16,48);x.font='700 46px sans-serif';x.fillText(Math.round(S.pc)+'%',24,160);x.font='14px sans-serif';x.fillStyle=mu;x.fillText('Soil moisture',24,104);
+ x.lineWidth=10;x.lineCap='round';x.strokeStyle=d?'#2c2c2e':'#e9e9ee';x.beginPath();x.arc(190,145,45,0,7);x.stroke();x.strokeStyle=d?'#0a84ff':'#007aff';x.beginPath();x.arc(190,145,45,-1.5708,-1.5708+6.2832*S.pc/100);x.stroke();
+ [['Temp',Math.round(S.temp)+' C',12,232],['Tank',S.tank>92?'Full':S.tank>10?'OK':'Low',134,232],['Pump',S.pump?'ON':'OFF',12,338],['State',S.st,134,338]].forEach(t=>{x.fillStyle=mu;x.font='13px sans-serif';x.fillText(t[0],t[2]+12,t[3]+28);x.fillStyle=S.st==='FAULT'&&t[0]==='State'?'#ff3b30':ink;x.font='700 24px sans-serif';x.fillText(t[1],t[2]+12,t[3]+68)});phoneT.needsUpdate=true}
+$('#ta').onclick=()=>{const v=$('#tgv').value;S.tr.push({k:$('#ts').value+' '+($('#tl').value==='L'?'low':'high'),p:S.pc,g:v===''?S.m:+v});$('#tgv').value='';trials()};
+function trials(){const T=S.tr,mean=a=>a.reduce((s,x)=>s+x,0)/a.length,sd=a=>Math.sqrt(mean(a.map(x=>(x-mean(a))**2))),e=T.map(t=>Math.abs(t.p-t.g)),grp={};T.forEach((t,i)=>(grp[t.k]=grp[t.k]||[]).push(e[i]));
+ let b=[0,-1];for(let c=10;c<=60;c+=5){let tp=0,fn=0,tn=0,fp=0;T.forEach(t=>{const n=t.g<S.thS,q=t.p<c;n&&q?tp++:n?fn++:q?fp++:tn++});const v=(tp/(tp+fn||1)+tn/(tn+fp||1))/2;if(v>b[1])b=[c,v]}
+ $('#tr').innerHTML='MAE '+mean(e).toFixed(1)+' % · % error '+mean(T.map((t,i)=>e[i]/Math.max(t.g,1)*100)).toFixed(1)+' %<br>'+Object.entries(grp).map(([k,a])=>k+': '+mean(a).toFixed(1)+' ± '+sd(a).toFixed(1)+' (n='+a.length+')').join('<br>')+'<br>Best threshold: '+b[0]+' % (balanced accuracy '+(b[1]*100).toFixed(0)+' %)'}
+const VS=[['v1','m'],['v2','temp'],['v3','tank'],['v4','nz'],['v5','dr']];VS.forEach(a=>$('#'+a[0]).oninput=e=>{S[a[1]]=+e.target.value;if(a[1]==='m'){S.adc=adcOf(S.m);S.pr=pctOf(S.adc,RD,RW);S.pc=pctOf(S.adc,S.cd,S.cw)}ui()});
+function vsync(){[['v1',S.m,v=>Math.round(v)+' %'],['v2',S.temp,v=>(+v).toFixed(1)+' \u00b0C'],['v3',S.tank,v=>Math.round(v)+' %'],['v4',S.nz,v=>'\u00b1'+Math.round(v/2)+' ADC'],['v5',S.dr,v=>v+'\u00d7']].forEach(a=>{const e=$('#'+a[0]);if(document.activeElement!==e)e.value=a[1];$('#'+a[0]+'l').textContent=a[2](a[1])});$('#vh').checked=S.hold;$('#vr').checked=S.rain}
+$('#vh').onchange=e=>{S.hold=e.target.checked};$('#vr').onchange=e=>{S.rain=e.target.checked};$('#lb').onchange=e=>{S.lbl=e.target.checked};S.lbl=innerWidth>700;$('#lb').checked=S.lbl;
+$('#sn').onclick=()=>{S.snap=true;$('#mn').classList.remove('on')};$('#vz').onclick=()=>{Object.assign(S,{m:34,temp:26,tank:80,nz:40,dr:1,hold:false,rain:true});ui()};
+$('#hq').checked=innerWidth>900;quality(innerWidth>900);theme('light');measure();ui();setInterval(ui,250);$('#tg').checked=true;tut(0);
+</script></body></html>
